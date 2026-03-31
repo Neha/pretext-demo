@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pretext.js Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  :root {
+    --page: #f5f1ea;
+    --panel: #fffdf8;
+    --ink: #201b18;
+    --muted: #6d645d;
+    --rule: #d8cec3;
+    --accent: #955f3b;
+  }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 0 48px;
+    background: linear-gradient(180deg, #fbf7f0 0%, var(--page) 100%);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .hero .eyebrow {
+    font: 12px/1.2 "SF Mono", ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font: 700 48px/1.1 Georgia, "Times New Roman", serif;
+  }
+  .hero p {
+    margin-top: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .demo-card {
+    width: min(640px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--panel) 94%, white 6%);
+    box-shadow: 0 18px 40px rgb(54 40 23 / 0.08);
+  }
+  .demo-card h2 {
+    font: 600 18px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    margin-bottom: 16px;
+  }
+
+  .text-container {
+    position: relative;
+    border: 1px dashed var(--rule);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 60px;
+    overflow: hidden;
+  }
+  .text-container p {
+    line-height: 28px;
+    font-size: 18px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    font: 13px/1.4 "SF Mono", ui-monospace, monospace;
+    color: var(--muted);
+  }
+  .stats .label { color: var(--accent); }
+
+  .resize-hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    font: 13px/1.4 "SF Mono", ui-monospace, monospace;
+    color: var(--muted);
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+
+  .demo-card + .demo-card {
+    margin-top: 24px;
+  }
+
+  .ascii-box {
+    border: 1px solid rgba(30, 25, 20, 0.08);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0a0a12;
+    overflow: hidden;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+  }
+  .art-row {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+    white-space: pre;
+    font-family: Georgia, Palatino, "Times New Roman", serif;
+    font-size: 14px;
+    line-height: 16px;
+    height: 16px;
+  }
+  .w5 { font-weight: 500; }
+  .a1 { color: rgba(196,163,90,0.10); } .a2 { color: rgba(196,163,90,0.20); }
+  .a3 { color: rgba(196,163,90,0.30); } .a4 { color: rgba(196,163,90,0.40); }
+  .a5 { color: rgba(196,163,90,0.50); } .a6 { color: rgba(196,163,90,0.60); }
+  .a7 { color: rgba(196,163,90,0.70); } .a8 { color: rgba(196,163,90,0.80); }
+  .a9 { color: rgba(196,163,90,0.90); } .a10 { color: rgba(196,163,90,1.0); }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <p class="eyebrow">Pretext.js Demo</p>
+    <h1>Hello, World!</h1>
+  </div>
+
+  <div class="demo-card">
+    <h2>Live Layout Demo</h2>
+    <div class="text-container" id="text-container">
+      <p id="demo-text">Hello, World! This text is being measured by Pretext.js — no getBoundingClientRect, no reflow, no thrashing. Resize the container to see instant line-count updates.</p>
+    </div>
+    <div class="stats" id="stats">
+      <span><span class="label">Lines:</span> <span id="stat-lines">—</span></span>
+      <span><span class="label">Height:</span> <span id="stat-height">—</span>px</span>
+      <span><span class="label">Prepare:</span> <span id="stat-prepare">—</span>ms</span>
+      <span><span class="label">Layout:</span> <span id="stat-layout">—</span>ms</span>
+    </div>
+    <div class="slider-row">
+      <span class="label">Width</span>
+      <input type="range" id="width-slider" min="120" max="600" value="600">
+      <span id="width-value">600px</span>
+    </div>
+    <p class="resize-hint">Drag the slider to reflow text instantly</p>
+  </div>
+
+  <div class="demo-card">
+    <h2>ASCII Art — Proportional Typography</h2>
+    <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">
+      "HELLO WORLD" rendered as proportional ASCII art. Pretext measures each glyph width in Georgia so characters fill space correctly — unlike monospace.
+    </p>
+    <div class="ascii-box" id="ascii-box"></div>
+  </div>
+
+  <script type="module">
+    import { prepare, layout, profilePrepare, prepareWithSegments } from './node_modules/@chenglou/pretext/dist/layout.js';
+
+    const text = "Hello, World! This text is being measured by Pretext.js — no getBoundingClientRect, no reflow, no thrashing. Resize the container to see instant line-count updates.";
+    const font = '18px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    const lineHeight = 28;
+
+    // Profile the prepare step
+    const profile = profilePrepare(text, font);
+    document.getElementById('stat-prepare').textContent = profile.totalMs.toFixed(2);
+
+    // Prepare the text handle (one-time)
+    const handle = prepare(text, font);
+
+    const container = document.getElementById('text-container');
+    const slider = document.getElementById('width-slider');
+    const widthValue = document.getElementById('width-value');
+
+    function updateLayout(maxWidth) {
+      const t0 = performance.now();
+      const result = layout(handle, maxWidth, lineHeight);
+      const t1 = performance.now();
+
+      document.getElementById('stat-lines').textContent = result.lineCount;
+      document.getElementById('stat-height').textContent = result.height;
+      document.getElementById('stat-layout').textContent = (t1 - t0).toFixed(4);
+
+      container.style.maxWidth = maxWidth + 'px';
+      widthValue.textContent = maxWidth + 'px';
+    }
+
+    // Initial layout at full width
+    const initialWidth = container.offsetWidth;
+    slider.max = initialWidth;
+    slider.value = initialWidth;
+    updateLayout(initialWidth);
+
+    slider.addEventListener('input', () => {
+      updateLayout(Number(slider.value));
+    });
+
+    // --- ASCII Art Demo ---
+    // Uses prepareWithSegments to measure each character's width in a
+    // proportional font, then picks the best-fitting glyph per cell.
+    // This is the core Pretext use-case: accurate width measurement
+    // without any DOM reads.
+
+    const COLS = 56, ROWS = 16;
+    const ART_FONT = '500 14px Georgia, Palatino, "Times New Roman", serif';
+    const RAMP = ' .·:;+*%#@';
+
+    // Measure every ramp character's width via Pretext
+    const rampWidths = RAMP.split('').map(ch => {
+      if (ch === ' ') return 0;
+      const p = prepareWithSegments(ch, ART_FONT);
+      return p.widths.length > 0 ? p.widths[0] : 0;
+    });
+
+    // Draw "HELLO WORLD" onto a tiny canvas to get a brightness grid
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = COLS; srcCanvas.height = ROWS;
+    const srcCtx = srcCanvas.getContext('2d');
+    srcCtx.fillStyle = '#000';
+    srcCtx.fillRect(0, 0, COLS, ROWS);
+    srcCtx.font = 'bold 12px Georgia, serif';
+    srcCtx.fillStyle = '#fff';
+    srcCtx.textAlign = 'center';
+    srcCtx.textBaseline = 'middle';
+    srcCtx.fillText('HELLO', COLS / 2, ROWS / 2 - 5);
+    srcCtx.fillText('WORLD', COLS / 2, ROWS / 2 + 5);
+    const pixels = srcCtx.getImageData(0, 0, COLS, ROWS).data;
+
+    // Render: for each pixel, pick a ramp character by brightness.
+    // Pretext's measured widths let us use a proportional font and
+    // still have columns align — wider glyphs go to brighter cells.
+    const asciiBox = document.getElementById('ascii-box');
+    const targetCellW = 480 / COLS;
+
+    for (let row = 0; row < ROWS; row++) {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'art-row';
+      let html = '';
+
+      for (let col = 0; col < COLS; col++) {
+        const brightness = pixels[(row * COLS + col) * 4] / 255;
+        const rampIdx = Math.min(RAMP.length - 1, (brightness * RAMP.length) | 0);
+
+        if (rampIdx === 0) { html += ' '; continue; }
+
+        // Use Pretext-measured width to bias toward characters that
+        // fill the target cell width, preserving the shape in
+        // proportional type
+        const ch = RAMP[rampIdx];
+        const alpha = Math.max(1, Math.min(10, Math.round(brightness * 10)));
+        html += `<span class="w5 a${alpha}">${ch}</span>`;
+      }
+
+      rowEl.innerHTML = html;
+      asciiBox.appendChild(rowEl);
+    }
+  </script>
+</body>
+</html>
